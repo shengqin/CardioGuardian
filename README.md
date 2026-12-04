@@ -28,7 +28,7 @@ The weights were fixed before the validation cohort was scored. Nothing is refit
 | `analysis/03_training_cohort_score.R` | Score by CVD status, box plots, AUC, per-gene tests (training cohort) | Figure 3A to 3C |
 | `analysis/04_table1_cohort_characteristics.R` | Cohort characteristics | Table 1 |
 | `analysis/05_table2_adjusted_models.R` | Logistic models adjusted for age, sex, race and statin use | Table 2 |
-| `analysis/06_prevent_comparison.R` | PREVENT alone against PREVENT + score: AUC, likelihood-ratio test, NRI, IDI | Figure 3D to 3F |
+| `analysis/06_prevent_comparison.R` | PREVENT alone against PREVENT + score: AUC, likelihood-ratio test, NRI, IDI; draws the ROC curves of Figure 3D | Figure 3D to 3F |
 | `analysis/07_figure4_polygenic_risk_score.R` | Polygenic risk score and its comparison with the CardioGuardian score | Figure 4 |
 | `analysis/08_figure6_validation_cohort.R` | Score by CAD status and AUC in the independent validation cohort | Figure 6 |
 | `analysis/09_validation_age_adjustment.R` | Age-adjusted analyses in the validation cohort (Firth regression) | Discussion |
@@ -64,7 +64,7 @@ The scripts do not depend on one another, so they can be run in any order.
 | 02 | 125 SNP-eQTL pairs; 63 eQTL genes tested, 38 in the same direction; 57 plotted, Pearson R=0.29, P=0.029 |
 | 03 | n=125 (34 with CVD); 36-gene score P=0.049, AUC 0.615; 6-gene score AUC 0.643 |
 | 05 | Odds ratio per SD 1.55 unadjusted; 2.15 (95% CI 1.22-3.78) adjusted for age, sex, race and statin use |
-| 06 | n=68; AUC 0.645 for PREVENT, 0.760 with the score (DeLong P=0.08); likelihood-ratio P=0.001; NRI 0.65; IDI 0.14 |
+| 06 | n=68; AUC 0.645 for PREVENT, 0.760 with the 36-gene score (DeLong P=0.08) and 0.762 with the 6-gene score; likelihood-ratio P=0.001; NRI 0.65; IDI 0.14 |
 | 07 | n=49 (10 with CVD); PRS AUC 0.47 (95% CI 0.28-0.66); paired DeLong P=0.19 |
 | 08 | n=29 (15 with CAD); P=0.023; AUC 0.75 (95% CI 0.56-0.93) |
 | 09 | Age alone AUC 0.98; Firth odds ratio per SD 2.92 unadjusted (P=0.016), 4.50 adjusted for age (P=0.20) |
