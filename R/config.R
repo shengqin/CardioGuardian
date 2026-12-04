@@ -36,7 +36,16 @@ input_files <- list(
   # GTEx v7 significant eQTLs, coronary artery (public, from the GTEx portal).
   gtex_coronary_eqtl = file.path(data_dir, "Data/database/GTEx_Analysis_v7_eQTL/Artery_Coronary.v7.signif_variant_gene_pairs.txt"),
   # cfRNA expression (TPM) of all genes, Ensembl gene IDs in rows, samples in columns.
-  cfrna_tpm_all_genes = file.path(data_dir, "Data/2024/2024-09-30_cfRNA_ENSG_TPM.txt")
+  cfrna_tpm_all_genes = file.path(data_dir, "Data/2024/2024-09-30_cfRNA_ENSG_TPM.txt"),
+  # cfRNA expression (TPM) of all genes in the complete training cohort (used for the LASSO selection).
+  training_tpm_all_genes = file.path(data_dir, "Data/2025/2025-12-04_code_deposit_inputs/training_cohort_cfRNA_TPM_all_genes.txt"),
+  # Candidate genes with their GWAS and eQTL effects: coronary artery (CAD risk SNPs) and aorta (CVD risk SNPs).
+  artery_candidate_genes = file.path(data_dir, "Data/2025/2025-12-04_code_deposit_inputs/2025-04-28_artery_RTC_GWAS_CADgwasSNPs.txt"),
+  aorta_candidate_genes = file.path(data_dir, "Data/2025/2025-12-04_code_deposit_inputs/2025-04-28_aorta_RTC_GWAS_CVDgwasSNPs.txt"),
+  # Carotid artery microarray dataset (GEO: GSE100927), processed to one row per Ensembl gene,
+  # and its sample annotation (public data).
+  carotid_expression = file.path(data_dir, "Data/2025/2025-12-04_code_deposit_inputs/GSE100927cohort_expressionmatrix_collapsed_finalensembl.txt"),
+  carotid_annotation = file.path(data_dir, "Data/2025/2025-12-04_code_deposit_inputs/GSE100927_annotations.xlsx")
 )
 
 # Step 4. The six genes of the LASSO-selected model (named in the paper).

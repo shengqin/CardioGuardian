@@ -1,11 +1,13 @@
 # Training cohort (plasma cfRNA): CardioGuardian score in participants with and without CVD.
 # Reports the group comparison and the AUC for the 36-gene score and the 6-gene score,
-# and a per-gene comparison of expression between the two groups.
+# draws the box plots of Figure 3A and 3B, and compares the expression of each gene between groups.
 # Run from the repository top folder:  Rscript analysis/03_training_cohort_score.R
 
 source("R/config.R")
 source("R/cohorts.R")
 suppressMessages(library(pROC))
+suppressMessages(library(ggplot2))
+suppressMessages(library(ggsignif))
 
 # Step 1. Build the training cohort (score = sum of TPM x weight; see R/cohorts.R).
 training <- read_training_cohort()
@@ -49,3 +51,23 @@ cat(sprintf("genes with P < 0.05: %d; FDR < 0.05: %d; FDR < 0.10: %d\n",
 output_path <- file.path(output_dir, "training_per_gene_wilcoxon.csv")
 write.csv(per_gene, output_path, row.names = FALSE)
 cat("saved", output_path, "\n")
+
+# Step 5. Box plots of the two scores by CVD status (Figure 3A: 36 genes; Figure 3B: 6 genes).
+# The bracket shows the P value of the two-sided Wilcoxon rank-sum test.
+group_colours <- c(No = "#8a0fd5", Yes = "#eb871c")
+participants$CVD_label <- factor(ifelse(has_cvd, "Yes", "No"), levels = c("Yes", "No"))
+figure_files <- c("Figure3A_score36_boxplot.pdf", "Figure3B_score6_boxplot.pdf")
+for (i in 1:length(score_columns)) {
+  plot_data <- data.frame(CVD = participants$CVD_label, score = participants[[score_columns[i]]])
+  box_plot <- ggplot(plot_data, aes(x = CVD, y = score, fill = CVD)) +
+    geom_boxplot(colour = "black") +
+    geom_signif(comparisons = list(c("Yes", "No")), test = "wilcox.test",
+                test.args = list(alternative = "two.sided", paired = FALSE)) +
+    scale_fill_manual(values = group_colours) +
+    labs(title = paste("CardioGuardian", score_labels[i]), x = "CVD", y = "CardioGuardian score") +
+    guides(fill = guide_legend(title = "CVD")) +
+    theme_classic() +
+    theme(text = element_text(size = 12))
+  ggsave(file.path(output_dir, figure_files[i]), box_plot, width = 5, height = 4.5)
+}
+cat("saved", figure_files[1], "and", figure_files[2], "in", output_dir, "\n")
