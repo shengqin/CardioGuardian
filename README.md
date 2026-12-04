@@ -1,0 +1,87 @@
+# CardioGuardian
+
+Analysis code for the CardioGuardian study: a gene expression score, informed by genetic risk loci, that is measured in plasma cell-free RNA (cfRNA) and in arterial tissue to discriminate prevalent cardiovascular disease (CVD).
+
+The full citation and DOI will be added on publication.
+
+## The score
+
+For one sample, the CardioGuardian score is
+
+    score = sum over the 36 genes of ( TPM x weight ),   weight = beta1 / |beta2|
+
+- `beta1` is the GWAS effect of the CVD risk variant linked to the gene.
+- `beta2` is the slope of that variant's eQTL for the gene in GTEx coronary artery.
+- The 36 genes and their weights are in Supplementary Table 4 of the paper (column `B1_absB2`).
+- The 6-gene score is the same sum over the six LASSO-selected genes (BCAP29, SMUG1, TOMM40, TEF, TP53I13, ADI1).
+
+The weights were fixed before the validation cohort was scored. Nothing is refitted or renormalized there.
+
+## What is in this repository
+
+| Script | What it does | Paper item |
+|---|---|---|
+| `R/config.R` | Input file locations and output folder | |
+| `R/cohorts.R` | Builds the training and validation cohorts and computes the scores | |
+| `analysis/01_figure2A_tissue_specific_genes.R` | Per-tissue test of tissue-specific genes that are higher in cfRNA than in PBMC | Figure 2A |
+| `analysis/02_figure2B_cfRNA_vs_GTEx_eQTL.R` | cfRNA eQTL slopes against GTEx coronary-artery eQTL slopes | Figure 2B |
+| `analysis/03_training_cohort_score.R` | Score by CVD status, AUC, per-gene tests (training cohort) | Figure 3A to 3C (statistics) |
+| `analysis/04_table1_cohort_characteristics.R` | Cohort characteristics | Table 1 |
+| `analysis/05_table2_adjusted_models.R` | Logistic models adjusted for age, sex, race and statin use | Table 2 |
+| `analysis/06_prevent_comparison.R` | PREVENT alone against PREVENT + score: AUC, likelihood-ratio test, NRI, IDI | Figure 3D to 3F |
+| `analysis/07_figure4_polygenic_risk_score.R` | Polygenic risk score and its comparison with the CardioGuardian score | Figure 4 |
+| `analysis/08_figure6_validation_cohort.R` | Score by CAD status and AUC in the independent validation cohort | Figure 6 |
+| `analysis/09_validation_age_adjustment.R` | Age-adjusted analyses in the validation cohort (Firth regression) | Discussion |
+| `analysis/10_score_thresholds.R` | Sensitivity and specificity at two training-cohort thresholds | Results |
+| `graphical_abstract/graphical_abstract.R` | Draws the graphical abstract (schematic, reads no data) | Graphical abstract |
+
+## How to run
+
+1. Install R (the results were checked with R 4.6.0) and the packages:
+
+   ```r
+   install.packages(c("readxl", "pROC", "logistf", "ggplot2", "patchwork"))
+   ```
+
+2. Point the scripts to the data folder (see "Data" below), then run them from the top folder of the repository:
+
+   ```bash
+   export CARDIOGUARDIAN_DATA=/path/to/data
+   Rscript analysis/03_training_cohort_score.R
+   ```
+
+3. Figures and result tables are written to `results/` (set `CARDIOGUARDIAN_OUTPUT` to use another folder). Statistics are printed to the console.
+
+The scripts do not depend on one another, so they can be run in any order.
+
+## Expected output
+
+| Script | Key numbers printed |
+|---|---|
+| 01 | Pooled proportion 8.6%; artery 3 of 8 genes, P=0.004 (exact binomial P=0.026) |
+| 02 | 125 SNP-eQTL pairs; 63 eQTL genes tested, 38 in the same direction; 57 plotted, Pearson R=0.29, P=0.029 |
+| 03 | n=125 (34 with CVD); 36-gene score P=0.049, AUC 0.615; 6-gene score AUC 0.643 |
+| 05 | Odds ratio per SD 1.55 unadjusted; 2.15 (95% CI 1.22-3.78) adjusted for age, sex, race and statin use |
+| 06 | n=68; AUC 0.645 for PREVENT, 0.760 with the score (DeLong P=0.08); likelihood-ratio P=0.001; NRI 0.65; IDI 0.14 |
+| 07 | n=49 (10 with CVD); PRS AUC 0.47 (95% CI 0.28-0.66); paired DeLong P=0.19 |
+| 08 | n=29 (15 with CAD); P=0.023; AUC 0.75 (95% CI 0.56-0.93) |
+| 09 | Age alone AUC 0.98; Firth odds ratio per SD 2.92 unadjusted (P=0.016), 4.50 adjusted for age (P=0.20) |
+| 10 | Thresholds 133.5 and 107.4; training 44% / 81% and 62% / 60%; validation 40% / 93% and 60% / 71% (sensitivity / specificity) |
+
+## Data
+
+No data are stored in this repository.
+
+`R/config.R` lists every input file, relative to the folder given in `CARDIOGUARDIAN_DATA`:
+
+- **Supplementary Tables of the paper** (`SupplementaryTables.xlsx`): sheet ST3 holds the clinical variables of the training cohort; sheet ST4 holds the 36 genes, their weights and the training-cohort TPM.
+- **Participant-level files** (sample metadata, validation-cohort expression, polygenic risk scores, genotype dosages, genome-wide cfRNA TPM): available as described in the Data and code availability statement of the paper.
+- **GTEx v7 eQTLs**, coronary artery (`Artery_Coronary.v7.signif_variant_gene_pairs.txt`): public, from the GTEx Portal.
+
+To use a different folder layout, edit the paths in `R/config.R`.
+
+## Not included here
+
+- **Selection of the 36 genes.** The regulatory trait concordance (RTC) pipeline that links GWAS variants to eQTL genes is at <https://github.com/msbinkley/RTC>.
+- **Read alignment, quantification and genotype calling** from raw sequencing data.
+- **Original plotting scripts for Figure 3 and Figure 5** (heat map, box plots and ROC curves of the training and carotid-artery cohorts) and the **LASSO selection of the six genes**. These will be added.

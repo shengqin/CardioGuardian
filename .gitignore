@@ -1,0 +1,17 @@
+# Output of the scripts (figures and result tables)
+results/
+
+# Data must never be committed
+*.xlsx
+*.xls
+*.tsv
+*.csv
+*.txt
+*.rds
+*.RData
+*.rda
+
+# R and system files
+.Rhistory
+.Rproj.user/
+.DS_Store
