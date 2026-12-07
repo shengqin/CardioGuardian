@@ -79,6 +79,7 @@ The analysis scripts do not depend on one another, so they can be run in any ord
 | 11 | 52 candidate features (36 coronary artery, 16 aorta); 6 genes selected: BCAP29, SMUG1, TOMM40, TEF, TP53I13, ADI1 |
 | 12 | n=41 (29 atherosclerotic, 12 control); 29 of the 36 genes and 5 of the 6 genes are on the array; AUC 0.88 and 0.80 |
 | 13 | Wilcoxon P of the six genes, from 0.0064 (TP53I13, ENSG00000167543) to 0.33 |
+| `data_preparation` | 47,264 probes, 104 samples; 19,714 Ensembl genes (Ensembl release 114). Matches the matrix used in the paper: all 19,711 shared genes have identical values, including the 29 score genes on the array |
 
 ## Data
 

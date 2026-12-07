@@ -3,15 +3,17 @@
 # (one row per Ensembl gene, one column per sample) read by analysis/12_figure5_carotid_artery_cohort.R.
 # Needs an internet connection (GEO and the Ensembl BioMart service).
 # Run from the repository top folder:  Rscript data_preparation/GSE100927_expression_matrix.R
-#
-# Note: BioMart answers with the current Ensembl release, so the symbol-to-Ensembl mapping,
-# and therefore a few rows of the matrix, can differ slightly from the file used in the paper.
 
 source("R/config.R")
 suppressMessages(library(GEOquery))
 suppressMessages(library(Biobase))
 suppressMessages(library(biomaRt))
 suppressMessages(library(readxl))
+
+# Ensembl release used to map gene symbols to Ensembl gene IDs: release 114 (May 2025 archive),
+# fixed so that the mapping does not change with each new release. (The main Ensembl address no
+# longer accepts BioMart queries; the release archives do.)
+ensembl_archive <- "https://may2025.archive.ensembl.org"
 
 # Step 1. Download the series matrix: probe-level expression values of all 104 samples,
 # together with the platform's probe table (gene symbol of each probe).
@@ -27,7 +29,7 @@ probe_expression$ID <- rownames(probe_expression)
 probe_expression <- merge(probe_table[, c("ID", "GENE_SYMBOL")], probe_expression, by = "ID")
 
 # Step 3. Map gene symbols to Ensembl gene IDs (HGNC symbols, Ensembl BioMart).
-ensembl <- useMart("ensembl", dataset = "hsapiens_gene_ensembl")
+ensembl <- useMart("ENSEMBL_MART_ENSEMBL", dataset = "hsapiens_gene_ensembl", host = ensembl_archive)
 symbol_to_ensembl <- getBM(attributes = c("hgnc_symbol", "ensembl_gene_id"),
                            filters = "hgnc_symbol",
                            values = unique(probe_expression$GENE_SYMBOL),
