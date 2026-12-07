@@ -2,16 +2,20 @@
 # In participants with a PREVENT 10-year ASCVD risk, compares a logistic model with PREVENT
 # alone against PREVENT + CardioGuardian score: AUC (DeLong), likelihood-ratio test,
 # net reclassification improvement (NRI) and integrated discrimination improvement (IDI).
-# All estimates are in-sample. The last step draws the ROC curves of Figure 3D.
+# All estimates are in-sample. The last two steps draw the ROC curves of Figure 3D and
+# the box plots of Figure 3E and 3F.
 # Run from the repository top folder:  Rscript analysis/06_prevent_comparison.R
 
 source("R/config.R")
 source("R/cohorts.R")
+source("R/figures.R")
 suppressMessages(library(pROC))
 
 # Seed and number of resamples for the bootstrap confidence intervals of NRI and IDI.
 bootstrap_seed <- 42
 n_bootstrap <- 2000
+# Seed for the sideways spread of the points in the box plots (appearance only).
+jitter_seed <- 1
 # PREVENT 10-year risk below 7.5% = low or borderline risk category.
 low_borderline_limit <- 0.075
 
@@ -125,3 +129,19 @@ png(file.path(output_dir, "Figure3D.png"), width = panel_width, height = panel_h
 draw_figure_3d()
 dev.off()
 cat("saved Figure3D.pdf and Figure3D.png in", output_dir, "\n")
+
+# Step 8. Figure 3E and 3F: both scores by CVD status among participants with low or borderline
+# PREVENT risk (< 7.5%, the subset of Step 6). The plotting function is in R/figures.R.
+set.seed(jitter_seed)
+low_data <- prevent_data[low_borderline, ]
+low_score_columns <- c("score36", "score6")
+low_figure_files <- c("Figure3E_PREVENT_below_7.5_score36.pdf", "Figure3F_PREVENT_below_7.5_score6.pdf")
+low_figure_titles <- c("CardioGuardian in PREVENT < 7.5% before Lasso", "CardioGuardian in PREVENT < 7.5% after Lasso")
+for (i in 1:length(low_score_columns)) {
+  low_score <- low_data[[low_score_columns[i]]]
+  low_p <- wilcox.test(low_score[low_data$has_cvd], low_score[!low_data$has_cvd])$p.value
+  cat(sprintf("%s, PREVENT < 7.5%%: Wilcoxon P = %.4f\n", low_score_columns[i], low_p))
+  box_plot <- draw_score_boxplot(low_score, low_data$has_cvd, low_figure_titles[i])
+  ggsave(file.path(output_dir, low_figure_files[i]), box_plot, width = 5, height = 4.5)
+}
+cat("saved", low_figure_files[1], "and", low_figure_files[2], "in", output_dir, "\n")

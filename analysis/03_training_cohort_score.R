@@ -1,13 +1,16 @@
 # Training cohort (plasma cfRNA): CardioGuardian score in participants with and without CVD.
 # Reports the group comparison and the AUC for the 36-gene score and the 6-gene score,
-# draws the box plots of Figure 3A and 3B, and compares the expression of each gene between groups.
+# draws the box plots of Figure 3A and 3B and the ROC curves of Figure 3C,
+# and compares the expression of each gene between groups.
 # Run from the repository top folder:  Rscript analysis/03_training_cohort_score.R
 
 source("R/config.R")
 source("R/cohorts.R")
+source("R/figures.R")
 suppressMessages(library(pROC))
-suppressMessages(library(ggplot2))
-suppressMessages(library(ggsignif))
+
+# Seed for the sideways spread of the points in the box plots (appearance only).
+jitter_seed <- 1
 
 # Step 1. Build the training cohort (score = sum of TPM x weight; see R/cohorts.R).
 training <- read_training_cohort()
@@ -53,21 +56,28 @@ write.csv(per_gene, output_path, row.names = FALSE)
 cat("saved", output_path, "\n")
 
 # Step 5. Box plots of the two scores by CVD status (Figure 3A: 36 genes; Figure 3B: 6 genes).
-# The bracket shows the P value of the two-sided Wilcoxon rank-sum test.
-group_colours <- c(No = "#8a0fd5", Yes = "#eb871c")
-participants$CVD_label <- factor(ifelse(has_cvd, "Yes", "No"), levels = c("Yes", "No"))
+# The plotting function is in R/figures.R; the bracket shows the two-sided Wilcoxon P value.
+set.seed(jitter_seed)
 figure_files <- c("Figure3A_score36_boxplot.pdf", "Figure3B_score6_boxplot.pdf")
+figure_titles <- c("CardioGuardian before Lasso Regression", "CardioGuardian after Lasso Regression")
 for (i in 1:length(score_columns)) {
-  plot_data <- data.frame(CVD = participants$CVD_label, score = participants[[score_columns[i]]])
-  box_plot <- ggplot(plot_data, aes(x = CVD, y = score, fill = CVD)) +
-    geom_boxplot(colour = "black") +
-    geom_signif(comparisons = list(c("Yes", "No")), test = "wilcox.test",
-                test.args = list(alternative = "two.sided", paired = FALSE)) +
-    scale_fill_manual(values = group_colours) +
-    labs(title = paste("CardioGuardian", score_labels[i]), x = "CVD", y = "CardioGuardian score") +
-    guides(fill = guide_legend(title = "CVD")) +
-    theme_classic() +
-    theme(text = element_text(size = 12))
+  box_plot <- draw_score_boxplot(participants[[score_columns[i]]], has_cvd, figure_titles[i])
   ggsave(file.path(output_dir, figure_files[i]), box_plot, width = 5, height = 4.5)
 }
 cat("saved", figure_files[1], "and", figure_files[2], "in", output_dir, "\n")
+
+# Step 6. Figure 3C: ROC curves of the 36-gene score and the 6-gene score.
+# Same ROC direction as in Step 2 (higher score = CVD).
+roc_36 <- roc(has_cvd, participants$score36, levels = c(FALSE, TRUE), direction = "<", quiet = TRUE)
+roc_6 <- roc(has_cvd, participants$score6, levels = c(FALSE, TRUE), direction = "<", quiet = TRUE)
+curve_colours <- c("#1c61b6", "#d53e4f")   # blue = all 36 genes, red = 6 LASSO genes (as in the paper)
+curve_labels <- c(sprintf("All genes (AUC = %.3f)", auc(roc_36)),
+                  sprintf("Lasso genes (AUC = %.3f)", auc(roc_6)))
+pdf(file.path(output_dir, "Figure3C_ROC_all_vs_lasso_genes.pdf"), width = 5, height = 4.5)
+plot(roc_36, main = "ROC Curve for CardioGuardian Score", col = curve_colours[1], lwd = 2,
+     xlab = "False Positive Rate (1 - Specificity)", ylab = "True Positive Rate (Sensitivity)")
+lines(roc_6, col = curve_colours[2], lwd = 2)
+legend("bottomright", legend = curve_labels, col = curve_colours, lwd = 2, bty = "n")
+grid()
+dev.off()
+cat("saved Figure3C_ROC_all_vs_lasso_genes.pdf in", output_dir, "\n")
