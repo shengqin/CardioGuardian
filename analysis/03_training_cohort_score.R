@@ -62,7 +62,8 @@ figure_files <- c("Figure3A_score36_boxplot.pdf", "Figure3B_score6_boxplot.pdf")
 figure_titles <- c("CardioGuardian before Lasso Regression", "CardioGuardian after Lasso Regression")
 for (i in 1:length(score_columns)) {
   box_plot <- draw_score_boxplot(participants[[score_columns[i]]], has_cvd, figure_titles[i])
-  ggsave(file.path(output_dir, figure_files[i]), box_plot, width = 5, height = 4.5)
+  # cairo_pdf, because the plain pdf device has no Arial font.
+  ggsave(file.path(output_dir, figure_files[i]), box_plot, width = 5, height = 4.5, device = cairo_pdf)
 }
 cat("saved", figure_files[1], "and", figure_files[2], "in", output_dir, "\n")
 

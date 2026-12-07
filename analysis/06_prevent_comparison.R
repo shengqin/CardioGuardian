@@ -135,13 +135,21 @@ cat("saved Figure3D.pdf and Figure3D.png in", output_dir, "\n")
 set.seed(jitter_seed)
 low_data <- prevent_data[low_borderline, ]
 low_score_columns <- c("score36", "score6")
-low_figure_files <- c("Figure3E_PREVENT_below_7.5_score36.pdf", "Figure3F_PREVENT_below_7.5_score6.pdf")
+low_figure_names <- c("Figure3E", "Figure3F")
 low_figure_titles <- c("CardioGuardian in PREVENT < 7.5% before Lasso", "CardioGuardian in PREVENT < 7.5% after Lasso")
+# Panel size in inches and font size in points, chosen to fit the panels' place in the assembled Figure 3.
+box_panel_width <- 4.30
+box_panel_height <- 4.56
+box_font_size <- 11.5
 for (i in 1:length(low_score_columns)) {
   low_score <- low_data[[low_score_columns[i]]]
   low_p <- wilcox.test(low_score[low_data$has_cvd], low_score[!low_data$has_cvd])$p.value
   cat(sprintf("%s, PREVENT < 7.5%%: Wilcoxon P = %.4f\n", low_score_columns[i], low_p))
-  box_plot <- draw_score_boxplot(low_score, low_data$has_cvd, low_figure_titles[i])
-  ggsave(file.path(output_dir, low_figure_files[i]), box_plot, width = 5, height = 4.5)
+  box_plot <- draw_score_boxplot(low_score, low_data$has_cvd, low_figure_titles[i], base_size = box_font_size)
+  # PDF for the panel itself; PNG at 600 dpi to place the panel into the assembled figure.
+  ggsave(file.path(output_dir, paste0(low_figure_names[i], ".pdf")), box_plot,
+         width = box_panel_width, height = box_panel_height, device = cairo_pdf)
+  ggsave(file.path(output_dir, paste0(low_figure_names[i], ".png")), box_plot,
+         width = box_panel_width, height = box_panel_height, dpi = 600)
 }
-cat("saved", low_figure_files[1], "and", low_figure_files[2], "in", output_dir, "\n")
+cat("saved Figure3E and Figure3F (PDF and PNG) in", output_dir, "\n")
